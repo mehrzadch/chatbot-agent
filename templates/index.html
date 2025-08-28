@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}Home - QA Chatbot Dashboard{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="jumbotron bg-light p-5 rounded-3 mb-4">
+            <div class="container-fluid py-5">
+                <h1 class="display-5 fw-bold">
+                    <i class="fas fa-robot text-primary"></i>
+                    QA Chatbot Dashboard
+                </h1>
+                <p class="col-md-8 fs-4">
+                    An intelligent question-answering chatbot powered by LangChain and OpenAI, 
+                    equipped with Wikipedia search, weather information, and mathematical calculation capabilities.
+                </p>
+                <a class="btn btn-primary btn-lg" href="/chat" role="button">
+                    <i class="fas fa-comments"></i> Start Chatting
+                </a>
+                <a class="btn btn-outline-secondary btn-lg ms-2" href="/evaluation" role="button">
+                    <i class="fas fa-chart-bar"></i> View Evaluation
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card metric-card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-search fa-3x text-info mb-3"></i>
+                <h5 class="card-title">Wikipedia Search</h5>
+                <p class="card-text">
+                    Ask questions about any topic and get comprehensive information from Wikipedia. 
+                    Perfect for research, learning, and general knowledge queries.
+                </p>
+                <div class="mt-auto">
+                    <small class="text-muted">
+                        <i class="fas fa-lightbulb"></i> 
+                        Try: "Tell me about machine learning"
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card metric-card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-cloud-sun fa-3x text-warning mb-3"></i>
+                <h5 class="card-title">Weather Information</h5>
+                <p class="card-text">
+                    Get current weather information for any location worldwide. 
+                    Just provide coordinates or ask about a specific city.
+                </p>
+                <div class="mt-auto">
+                    <small class="text-muted">
+                        <i class="fas fa-lightbulb"></i> 
+                        Try: "What's the weather in New York? (40.7128, -74.0060)"
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card metric-card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-calculator fa-3x text-success mb-3"></i>
+                <h5 class="card-title">Mathematical Calculator</h5>
+                <p class="card-text">
+                    Perform complex mathematical calculations including trigonometric functions, 
+                    logarithms, and advanced operations.
+                </p>
+                <div class="mt-auto">
+                    <small class="text-muted">
+                        <i class="fas fa-lightbulb"></i> 
+                        Try: "Calculate sin(pi/2) + log10(1000)"
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-12">
+        <h3><i class="fas fa-cogs"></i> Features</h3>
+        <div class="row">
+            <div class="col-md-6">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item">
+                        <i class="fas fa-memory text-primary"></i>
+                        <strong>Conversation Memory:</strong> Maintains context throughout your chat session
+                    </li>
+                    <li class="list-group-item">
+                        <i class="fas fa-tools text-success"></i>
+                        <strong>Tool Integration:</strong> Seamlessly uses multiple tools to answer questions
+                    </li>
+                    <li class="list-group-item">
+                        <i class="fas fa-brain text-info"></i>
+                        <strong>LangChain Powered:</strong> Built with advanced LangChain framework
+                    </li>
+                </ul>
+            </div>
+            <div class="col-md-6">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item">
+                        <i class="fas fa-chart-line text-warning"></i>
+                        <strong>Performance Evaluation:</strong> Comprehensive metrics and analysis
+                    </li>
+                    <li class="list-group-item">
+                        <i class="fas fa-globe text-primary"></i>
+                        <strong>Web Dashboard:</strong> Beautiful and intuitive user interface
+                    </li>
+                    <li class="list-group-item">
+                        <i class="fas fa-shield-alt text-success"></i>
+                        <strong>Safe Calculations:</strong> Secure mathematical expression evaluation
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="alert alert-info" role="alert">
+            <h4 class="alert-heading"><i class="fas fa-info-circle"></i> Getting Started</h4>
+            <p>
+                To use the chatbot, make sure you have set up your OpenAI API key in the environment variables. 
+                Then navigate to the Chat page to start asking questions!
+            </p>
+            <hr>
+            <p class="mb-0">
+                You can also check out the Evaluation page to see how well the chatbot performs 
+                across different categories of questions.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Add some interactive effects
+    document.addEventListener('DOMContentLoaded', function() {
+        // Animate cards on hover
+        const cards = document.querySelectorAll('.metric-card');
+        cards.forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.boxShadow = '0 0.5rem 1rem rgba(0, 0, 0, 0.15)';
+            });
+            card.addEventListener('mouseleave', function() {
+                this.style.boxShadow = '';
+            });
+        });
+    });
+</script>
+{% endblock %}
+
+

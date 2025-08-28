@@ -1,0 +1,389 @@
+{% extends "base.html" %}
+
+{% block title %}Evaluation - QA Chatbot Dashboard{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-chart-bar text-primary"></i> Chatbot Evaluation</h2>
+            <div>
+                <button class="btn btn-success" onclick="runEvaluation()">
+                    <i class="fas fa-play"></i> Run Evaluation
+                </button>
+                <button class="btn btn-outline-info" onclick="loadEvaluationHistory()">
+                    <i class="fas fa-history"></i> Load History
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Evaluation Controls -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-cog"></i> Evaluation Settings</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label for="categorySelect" class="form-label">Category to Evaluate:</label>
+                    <select class="form-select" id="categorySelect">
+                        <option value="all">All Categories</option>
+                        <option value="wikipedia">Wikipedia Search</option>
+                        <option value="weather">Weather Information</option>
+                        <option value="calculator">Mathematical Calculator</option>
+                        <option value="multi-tool">Multi-tool Questions</option>
+                        <option value="conversational">Conversational</option>
+                    </select>
+                </div>
+                <div id="evaluationStatus" class="alert alert-info" style="display: none;">
+                    <div class="d-flex align-items-center">
+                        <div class="spinner-border spinner-border-sm me-2" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <span>Running evaluation...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-database"></i> Dataset Information</h6>
+            </div>
+            <div class="card-body" id="datasetInfo">
+                <div class="text-center">
+                    <div class="spinner-border" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Evaluation Results -->
+<div id="evaluationResults" style="display: none;">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-trophy"></i> Evaluation Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row" id="summaryMetrics">
+                        <!-- Summary metrics will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Charts -->
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0">Overall Metrics</h6>
+                </div>
+                <div class="card-body">
+                    <div id="overallMetricsChart"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0">Category Performance</h6>
+                </div>
+                <div class="card-body">
+                    <div id="categoryPerformanceChart"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0">Difficulty Performance</h6>
+                </div>
+                <div class="card-body">
+                    <div id="difficultyPerformanceChart"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0">Response Time Distribution</h6>
+                </div>
+                <div class="card-body">
+                    <div id="responseTimeChart"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Detailed Results -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-list"></i> Detailed Results</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover" id="detailedResultsTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Category</th>
+                                    <th>Difficulty</th>
+                                    <th>Overall Score</th>
+                                    <th>Tool Accuracy</th>
+                                    <th>Keyword Score</th>
+                                    <th>Quality Score</th>
+                                    <th>Success</th>
+                                    <th>Response Time</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Results will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Evaluation History Modal -->
+<div class="modal fade" id="historyModal" tabindex="-1" aria-labelledby="historyModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="historyModalLabel">
+                    <i class="fas fa-history"></i> Evaluation History
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Overall Score</th>
+                                <th>Dataset Size</th>
+                                <th>File</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody">
+                            <!-- History will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Load dataset information on page load
+document.addEventListener('DOMContentLoaded', function() {
+    loadDatasetInfo();
+});
+
+function loadDatasetInfo() {
+    fetch('/dataset_info')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const infoDiv = document.getElementById('datasetInfo');
+                infoDiv.innerHTML = `
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <h4 class="text-primary">${data.total_questions}</h4>
+                            <small class="text-muted">Total Questions</small>
+                        </div>
+                        <div class="col-4">
+                            <h4 class="text-success">${Object.keys(data.categories).length}</h4>
+                            <small class="text-muted">Categories</small>
+                        </div>
+                        <div class="col-4">
+                            <h4 class="text-info">${Object.keys(data.difficulties).length}</h4>
+                            <small class="text-muted">Difficulty Levels</small>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row">
+                        <div class="col-6">
+                            <h6>Categories:</h6>
+                            ${Object.entries(data.categories).map(([cat, count]) => 
+                                `<span class="badge bg-secondary me-1">${cat} (${count})</span>`
+                            ).join('')}
+                        </div>
+                        <div class="col-6">
+                            <h6>Difficulties:</h6>
+                            ${Object.entries(data.difficulties).map(([diff, count]) => 
+                                `<span class="badge bg-info me-1">${diff} (${count})</span>`
+                            ).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+        })
+        .catch(error => {
+            console.error('Error loading dataset info:', error);
+            document.getElementById('datasetInfo').innerHTML = 
+                '<div class="alert alert-danger">Error loading dataset information</div>';
+        });
+}
+
+function runEvaluation() {
+    const category = document.getElementById('categorySelect').value;
+    const statusDiv = document.getElementById('evaluationStatus');
+    const resultsDiv = document.getElementById('evaluationResults');
+    
+    // Show loading status
+    statusDiv.style.display = 'block';
+    resultsDiv.style.display = 'none';
+    
+    fetch('/run_evaluation', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ category: category })
+    })
+    .then(response => response.json())
+    .then(data => {
+        statusDiv.style.display = 'none';
+        
+        if (data.success) {
+            displayEvaluationResults(data.results, data.charts);
+            resultsDiv.style.display = 'block';
+        } else {
+            alert('Evaluation failed: ' + data.error);
+        }
+    })
+    .catch(error => {
+        statusDiv.style.display = 'none';
+        alert('Network error: ' + error);
+        console.error('Error:', error);
+    });
+}
+
+function displayEvaluationResults(results, charts) {
+    const metrics = results.aggregate_metrics;
+    
+    // Display summary metrics
+    const summaryDiv = document.getElementById('summaryMetrics');
+    summaryDiv.innerHTML = `
+        <div class="col-md-2 text-center">
+            <h3 class="text-primary">${(metrics.overall_score * 100).toFixed(1)}%</h3>
+            <small class="text-muted">Overall Score</small>
+        </div>
+        <div class="col-md-2 text-center">
+            <h3 class="text-success">${(metrics.success_rate * 100).toFixed(1)}%</h3>
+            <small class="text-muted">Success Rate</small>
+        </div>
+        <div class="col-md-2 text-center">
+            <h3 class="text-info">${(metrics.tool_accuracy * 100).toFixed(1)}%</h3>
+            <small class="text-muted">Tool Accuracy</small>
+        </div>
+        <div class="col-md-2 text-center">
+            <h3 class="text-warning">${(metrics.keyword_score * 100).toFixed(1)}%</h3>
+            <small class="text-muted">Keyword Score</small>
+        </div>
+        <div class="col-md-2 text-center">
+            <h3 class="text-secondary">${(metrics.quality_score * 100).toFixed(1)}%</h3>
+            <small class="text-muted">Quality Score</small>
+        </div>
+        <div class="col-md-2 text-center">
+            <h3 class="text-dark">${results.average_response_time?.toFixed(2) || 'N/A'}s</h3>
+            <small class="text-muted">Avg Response Time</small>
+        </div>
+    `;
+    
+    // Display charts
+    if (charts.overall_metrics) {
+        Plotly.newPlot('overallMetricsChart', JSON.parse(charts.overall_metrics).data, 
+                      JSON.parse(charts.overall_metrics).layout);
+    }
+    
+    if (charts.category_performance) {
+        Plotly.newPlot('categoryPerformanceChart', JSON.parse(charts.category_performance).data, 
+                      JSON.parse(charts.category_performance).layout);
+    }
+    
+    if (charts.difficulty_performance) {
+        Plotly.newPlot('difficultyPerformanceChart', JSON.parse(charts.difficulty_performance).data, 
+                      JSON.parse(charts.difficulty_performance).layout);
+    }
+    
+    if (charts.response_time) {
+        Plotly.newPlot('responseTimeChart', JSON.parse(charts.response_time).data, 
+                      JSON.parse(charts.response_time).layout);
+    }
+    
+    // Display detailed results table
+    const tableBody = document.querySelector('#detailedResultsTable tbody');
+    tableBody.innerHTML = results.individual_results.map(result => `
+        <tr>
+            <td>${result.question_id}</td>
+            <td><span class="badge bg-secondary">${result.category}</span></td>
+            <td><span class="badge bg-info">${result.difficulty}</span></td>
+            <td>${(result.overall_score * 100).toFixed(1)}%</td>
+            <td>${(result.tool_accuracy * 100).toFixed(1)}%</td>
+            <td>${(result.keyword_score * 100).toFixed(1)}%</td>
+            <td>${(result.quality_score * 100).toFixed(1)}%</td>
+            <td>${result.success_score === 1 ? 
+                '<i class="fas fa-check text-success"></i>' : 
+                '<i class="fas fa-times text-danger"></i>'}</td>
+            <td>${result.response_time?.toFixed(2) || 'N/A'}s</td>
+        </tr>
+    `).join('');
+}
+
+function loadEvaluationHistory() {
+    fetch('/evaluation_history')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const tableBody = document.getElementById('historyTableBody');
+                if (data.history.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="4" class="text-center">No evaluation history found</td></tr>';
+                } else {
+                    tableBody.innerHTML = data.history.map(item => `
+                        <tr>
+                            <td>${new Date(item.timestamp).toLocaleString()}</td>
+                            <td>${(item.overall_score * 100).toFixed(1)}%</td>
+                            <td>${item.dataset_size}</td>
+                            <td><code>${item.filename}</code></td>
+                        </tr>
+                    `).join('');
+                }
+                
+                // Show modal
+                const modal = new bootstrap.Modal(document.getElementById('historyModal'));
+                modal.show();
+            }
+        })
+        .catch(error => {
+            console.error('Error loading history:', error);
+        });
+}
+</script>
+{% endblock %}
+
+
